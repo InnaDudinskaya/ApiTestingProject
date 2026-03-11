@@ -112,4 +112,31 @@ def new_meme(create_meme_endpoint, delete_meme_endpoint, auth_token):
 
     with allure.step('Meme deletion'):
         delete_meme_endpoint.delete_meme(meme_id)
-        print(f'\nDeleting object with ID: {meme_id}')
+        print(f'\nDeleting meme with ID: {meme_id}')
+
+
+@pytest.fixture()
+def user_a_meme(create_meme_endpoint, delete_meme_endpoint, authorize_endpoint):
+    response_a = authorize_endpoint.authorize_user("UserA")
+    token_a = response_a.json()["token"]
+
+    create_meme_endpoint.set_token(token_a)
+    meme_data = {
+        "text": "UserA's meme",
+        "url": "https://images.meme-arsenal.com/eca8012efce4a5544e7db14553ea15bc.jpg",
+        "tags": ["userA"],
+        "info": {"colors": ["brown"], "objects": ["cat"]}
+    }
+    create_response = create_meme_endpoint.create_new_meme(meme_data)
+    meme_id = create_response.json()["id"]
+
+    with allure.step('Meme creation for UserA'):
+        print(f"Created meme with ID: {meme_id}")
+
+    yield token_a, meme_id
+
+    with allure.step('Meme deletion for UserA'):
+        delete_meme_endpoint.set_token(token_a)
+        delete_meme_endpoint.delete_meme(meme_id)
+        delete_meme_endpoint.check_status_code_200()
+        print(f'\nDeleting meme with ID: {meme_id}')
