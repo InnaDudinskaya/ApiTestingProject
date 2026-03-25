@@ -129,14 +129,22 @@ def user_a_meme(create_meme_endpoint, delete_meme_endpoint, authorize_endpoint):
     }
     create_response = create_meme_endpoint.create_new_meme(meme_data)
     meme_id = create_response.json()["id"]
+    meme_json = create_response.json()
 
     with allure.step('Meme creation for UserA'):
         print(f"Created meme with ID: {meme_id}")
 
-    yield token_a, meme_id
+    yield token_a, meme_json, meme_id
 
     with allure.step('Meme deletion for UserA'):
         delete_meme_endpoint.set_token(token_a)
         delete_meme_endpoint.delete_meme(meme_id)
         delete_meme_endpoint.check_status_code_200()
         print(f'\nDeleting meme with ID: {meme_id}')
+
+
+@pytest.fixture()
+def user_b_token(authorize_endpoint):
+    response = authorize_endpoint.authorize_user("UserB")
+    token = response.json()["token"]
+    return token

@@ -236,21 +236,16 @@ class TestNegativeAuth:
     def test_update_meme_with_another_user_token(self,
                                                  update_meme_put_endpoint,
                                                  get_meme_by_id_endpoint,
-                                                 authorize_endpoint,
+                                                 user_b_token,
                                                  user_a_meme):
-        token_a, meme_id = user_a_meme
+        token_a, meme_json, meme_id = user_a_meme
 
-        get_meme_by_id_endpoint.set_token(token_a)
-        original_meme = get_meme_by_id_endpoint.get_meme_by_id(meme_id)
-        original_text = original_meme.json()["text"]
-        original_url = original_meme.json()["url"]
-        original_tags = original_meme.json()["tags"]
-        original_info = original_meme.json()["info"]
+        original_text = meme_json["text"]
+        original_url = meme_json["url"]
+        original_tags = meme_json["tags"]
+        original_info = meme_json["info"]
 
-        response_b = authorize_endpoint.authorize_user("UserB")
-        token_b = response_b.json()["token"]
-
-        update_meme_put_endpoint.set_token(token_b)
+        update_meme_put_endpoint.set_token(user_b_token)
         update_data = {
             "id": meme_id,
             "text": "Hacked by UserB!",
@@ -278,15 +273,12 @@ class TestNegativeAuth:
     @allure.title("Test delete meme with another user's token")
     def test_delete_meme_with_another_user_token(self,
                                                  delete_meme_endpoint,
-                                                 authorize_endpoint,
                                                  get_meme_by_id_endpoint,
+                                                 user_b_token,
                                                  user_a_meme):
-        token_a, meme_id = user_a_meme
+        token_a, meme_json, meme_id = user_a_meme
 
-        response_b = authorize_endpoint.authorize_user("UserB")
-        token_b = response_b.json()["token"]
-
-        delete_meme_endpoint.set_token(token_b)
+        delete_meme_endpoint.set_token(user_b_token)
         delete_meme_endpoint.delete_meme(meme_id)
 
         status_code = delete_meme_endpoint.response.status_code
@@ -301,14 +293,11 @@ class TestNegativeAuth:
     @allure.title("Test get any meme with any token - should work")
     def test_get_any_meme_with_any_token(self,
                                          get_meme_by_id_endpoint,
-                                         authorize_endpoint,
+                                         user_b_token,
                                          user_a_meme):
-        token_a, meme_id = user_a_meme
+        token_a, meme_json, meme_id = user_a_meme
 
-        response_b = authorize_endpoint.authorize_user("UserB")
-        token_b = response_b.json()["token"]
-
-        get_meme_by_id_endpoint.set_token(token_b)
+        get_meme_by_id_endpoint.set_token(user_b_token)
         get_meme_by_id_endpoint.get_meme_by_id(meme_id)
         get_meme_by_id_endpoint.check_status_code_200()
         assert get_meme_by_id_endpoint.json["id"] == meme_id
